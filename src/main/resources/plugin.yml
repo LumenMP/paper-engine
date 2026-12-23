@@ -1,0 +1,5 @@
+name: Paper-Engine
+version: "${version}"
+main: dev.lumenmp.paper.PaperEngine
+api-version: "26.3"
+author: kurai
