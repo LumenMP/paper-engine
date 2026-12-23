@@ -6,6 +6,10 @@ import dev.lumenmp.paper.listener.ServerLoadListener;
 import dev.lumenmp.paper.server.ServerHeartbeat;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.util.UUID;
+
 public final class PaperEngine extends JavaPlugin {
 
     private ServerHeartbeat heartbeat;
@@ -18,13 +22,26 @@ public final class PaperEngine extends JavaPlugin {
         return value;
     }
 
+    private String host() {
+        final String ip = this.getServer().getIp();
+        if (!ip.isBlank() && !ip.equals("0.0.0.0")) {
+            return ip;
+        }
+        try {
+            return InetAddress.getLocalHost().getHostAddress();
+        } catch (final UnknownHostException exception) {
+            throw new IllegalStateException("Could not resolve this machine's address, set server-ip in server.properties", exception);
+        }
+    }
+
     @Override
     public void onEnable() {
         final var client = new LumenClient(env("LUMEN_CLIENT_BASE_URL"), env("LUMEN_CLIENT_API_KEY"));
+        final String serverType = env("LUMEN_SERVER_TYPE");
         final var server = new GameServer(
-                env("LUMEN_SERVER_NAME"),
-                env("LUMEN_SERVER_TYPE"),
-                this.getServer().getIp(),
+                serverType + "-" + UUID.randomUUID().toString().substring(0, 6),
+                serverType,
+                this.host(),
                 this.getServer().getPort());
 
         this.heartbeat = new ServerHeartbeat(this, client.serverService(), server);
