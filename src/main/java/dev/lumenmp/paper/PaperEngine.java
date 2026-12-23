@@ -10,13 +10,21 @@ public final class PaperEngine extends JavaPlugin {
 
     private ServerHeartbeat heartbeat;
 
+    private static String env(final String name) {
+        final String value = System.getenv(name);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException("Missing environment variable " + name);
+        }
+        return value;
+    }
+
     @Override
     public void onEnable() {
         final var client = new LumenClient(env("LUMEN_CLIENT_BASE_URL"), env("LUMEN_CLIENT_API_KEY"));
         final var server = new GameServer(
                 env("LUMEN_SERVER_NAME"),
                 env("LUMEN_SERVER_TYPE"),
-                env("LUMEN_SERVER_HOST"),
+                this.getServer().getIp(),
                 this.getServer().getPort());
 
         this.heartbeat = new ServerHeartbeat(this, client.serverService(), server);
@@ -28,13 +36,5 @@ public final class PaperEngine extends JavaPlugin {
         if (this.heartbeat != null) {
             this.heartbeat.stop();
         }
-    }
-
-    private static String env(final String name) {
-        final String value = System.getenv(name);
-        if (value == null || value.isBlank()) {
-            throw new IllegalStateException("Missing environment variable " + name);
-        }
-        return value;
     }
 }
