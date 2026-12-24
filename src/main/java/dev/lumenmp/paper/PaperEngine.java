@@ -1,12 +1,21 @@
 package dev.lumenmp.paper;
 
+import com.crowdin.client.Client;
+import com.crowdin.client.core.model.Credentials;
+import dev.kurai.i18n4j.TranslationStore;
+import dev.kurai.i18n4j.adventure.BuiltinMiniMessageTranslator;
+import dev.kurai.i18n4j.crowdin.CrowdinTranslationProvider;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.server.GameServer;
+import dev.lumenmp.paper.command.LampFactory;
 import dev.lumenmp.paper.listener.PlayerListener;
 import dev.lumenmp.paper.listener.ServerLoadListener;
 import dev.lumenmp.paper.server.ServerHeartbeat;
+import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import revxrsal.commands.Lamp;
+import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -15,6 +24,7 @@ import java.util.UUID;
 public final class PaperEngine extends JavaPlugin {
 
     private ServerHeartbeat heartbeat;
+    private Lamp<BukkitCommandActor> lamp;
 
     private static String env(final String name) {
         final String value = System.getenv(name);
@@ -37,8 +47,21 @@ public final class PaperEngine extends JavaPlugin {
         }
     }
 
+    private void loadTranslations() {
+        final var translationProvider = new CrowdinTranslationProvider(Long.parseLong(env("CROWDIN_PROJECT_ID")));
+        final var translations =
+                translationProvider.provideTranslations(new Client(new Credentials(env("CROWDIN_TOKEN"), null)));
+        this.getLogger().info("Loaded " + translations.size() + " translations");
+
+        final TranslationStore translationStore = TranslationStore.translationStore();
+        translationStore.insertMany(translations);
+        GlobalTranslator.translator().addSource(new BuiltinMiniMessageTranslator(translationStore));
+    }
+
     @Override
     public void onEnable() {
+        this.loadTranslations();
+
         final var client = new LumenClient(env("LUMEN_CLIENT_BASE_URL"), env("LUMEN_CLIENT_API_KEY"));
         final String serverType = env("LUMEN_SERVER_TYPE");
         final var server = new GameServer(
@@ -51,6 +74,8 @@ public final class PaperEngine extends JavaPlugin {
         final PluginManager pluginManager = this.getServer().getPluginManager();
         pluginManager.registerEvents(new ServerLoadListener(this.heartbeat), this);
         pluginManager.registerEvents(new PlayerListener(), this);
+
+        this.lamp = LampFactory.create(this, client);
     }
 
     @Override
