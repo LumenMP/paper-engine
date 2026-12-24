@@ -32,7 +32,8 @@ public final class PaperEngine extends JavaPlugin {
         try {
             return InetAddress.getLocalHost().getHostAddress();
         } catch (final UnknownHostException exception) {
-            throw new IllegalStateException("Could not resolve this machine's address, set server-ip in server.properties", exception);
+            throw new IllegalStateException(
+                    "Could not resolve this machine's address, set server-ip in server.properties", exception);
         }
     }
 
