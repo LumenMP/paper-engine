@@ -4,6 +4,7 @@ import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.paper.command.LampFactory;
 import dev.lumenmp.paper.player.LumenPlayer;
 import dev.lumenmp.paper.player.LumenPlayerHolder;
+import dev.lumenmp.paper.sidebar.SidebarService;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import revxrsal.commands.Lamp;
@@ -13,10 +14,15 @@ final class LumenEngineImpl implements LumenEngine {
 
     private final LumenClient client;
     private final LumenPlayerHolder playerHolder;
+    private final SidebarService sidebarService;
 
-    LumenEngineImpl(final LumenClient client, final LumenPlayerHolder playerHolder) {
+    LumenEngineImpl(
+            final LumenClient client,
+            final LumenPlayerHolder playerHolder,
+            final SidebarService sidebarService) {
         this.client = client;
         this.playerHolder = playerHolder;
+        this.sidebarService = sidebarService;
     }
 
     @Override
@@ -27,6 +33,11 @@ final class LumenEngineImpl implements LumenEngine {
     @Override
     public LumenPlayer player(final Player player) {
         return this.playerHolder.player(player);
+    }
+
+    @Override
+    public SidebarService sidebarService() {
+        return this.sidebarService;
     }
 
     @Override
