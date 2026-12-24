@@ -1,4 +1,4 @@
-package dev.lumenmp.paper.api;
+package dev.lumenmp.paper;
 
 import dev.kurai.i18n4j.TranslationKey;
 import revxrsal.commands.command.ExecutableCommand;

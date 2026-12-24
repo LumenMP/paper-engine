@@ -7,7 +7,6 @@ import dev.kurai.i18n4j.adventure.BuiltinMiniMessageTranslator;
 import dev.kurai.i18n4j.crowdin.CrowdinTranslationProvider;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.server.GameServer;
-import dev.lumenmp.paper.api.LumenEngine;
 import dev.lumenmp.paper.listener.PlayerListener;
 import dev.lumenmp.paper.listener.ServerLoadListener;
 import dev.lumenmp.paper.player.LumenPlayerHolder;

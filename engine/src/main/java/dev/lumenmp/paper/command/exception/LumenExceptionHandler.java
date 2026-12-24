@@ -1,6 +1,5 @@
 package dev.lumenmp.paper.command.exception;
 
-import dev.lumenmp.paper.api.command.exception.TranslatableCommandException;
 import dev.lumenmp.paper.player.LumenPlayerHolder;
 import net.kyori.adventure.text.Component;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;

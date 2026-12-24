@@ -1,10 +1,10 @@
-package dev.lumenmp.paper.api;
+package dev.lumenmp.paper;
 
 import dev.lumenmp.client.profile.ProfileService;
 import dev.lumenmp.client.rank.RankService;
 import dev.lumenmp.client.rank.type.RankTypeService;
 import dev.lumenmp.client.server.ServerService;
-import dev.lumenmp.paper.api.player.LumenPlayer;
+import dev.lumenmp.paper.player.LumenPlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;

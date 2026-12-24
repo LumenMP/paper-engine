@@ -2,8 +2,8 @@ package dev.lumenmp.paper.command.parameter;
 
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.rank.type.RankType;
-import dev.lumenmp.paper.api.TranslationKeys;
-import dev.lumenmp.paper.api.command.exception.TranslatableCommandException;
+import dev.lumenmp.paper.TranslationKeys;
+import dev.lumenmp.paper.command.exception.TranslatableCommandException;
 import org.jspecify.annotations.NonNull;
 import revxrsal.commands.autocomplete.SuggestionProvider;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;

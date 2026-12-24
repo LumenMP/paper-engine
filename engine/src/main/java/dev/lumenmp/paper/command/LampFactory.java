@@ -3,7 +3,7 @@ package dev.lumenmp.paper.command;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.profile.Profile;
 import dev.lumenmp.client.rank.type.RankType;
-import dev.lumenmp.paper.api.command.annotation.RequiredWeight;
+import dev.lumenmp.paper.command.annotation.RequiredWeight;
 import dev.lumenmp.paper.command.exception.LumenExceptionHandler;
 import dev.lumenmp.paper.command.exception.LumenFailureHandler;
 import dev.lumenmp.paper.command.parameter.ComponentParameterType;

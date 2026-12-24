@@ -1,7 +1,7 @@
-package dev.lumenmp.paper.api.player;
+package dev.lumenmp.paper.player;
 
 import dev.kurai.i18n4j.TranslationKey;
-import dev.lumenmp.paper.api.LumenEngine;
+import dev.lumenmp.paper.LumenEngine;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.text.TranslatableComponent;

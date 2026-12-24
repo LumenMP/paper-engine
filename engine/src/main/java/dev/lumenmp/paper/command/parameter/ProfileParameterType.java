@@ -2,8 +2,8 @@ package dev.lumenmp.paper.command.parameter;
 
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.profile.Profile;
-import dev.lumenmp.paper.api.TranslationKeys;
-import dev.lumenmp.paper.api.command.exception.TranslatableCommandException;
+import dev.lumenmp.paper.TranslationKeys;
+import dev.lumenmp.paper.command.exception.TranslatableCommandException;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;

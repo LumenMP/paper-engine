@@ -1,4 +1,4 @@
-package dev.lumenmp.paper.api.command.annotation;
+package dev.lumenmp.paper.command.annotation;
 
 import revxrsal.commands.annotation.DistributeOnMethods;
 

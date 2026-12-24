@@ -1,7 +1,6 @@
 package dev.lumenmp.paper.player;
 
 import dev.lumenmp.client.LumenClient;
-import dev.lumenmp.paper.api.player.LumenPlayer;
 import org.bukkit.entity.Player;
 
 import java.util.Map;

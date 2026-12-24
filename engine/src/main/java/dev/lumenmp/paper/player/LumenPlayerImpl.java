@@ -3,7 +3,6 @@ package dev.lumenmp.paper.player;
 import dev.kurai.i18n4j.TranslationKey;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.profile.Profile;
-import dev.lumenmp.paper.api.player.LumenPlayer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.text.TranslatableComponent;

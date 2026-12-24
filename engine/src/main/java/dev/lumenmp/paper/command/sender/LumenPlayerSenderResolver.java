@@ -1,6 +1,6 @@
 package dev.lumenmp.paper.command.sender;
 
-import dev.lumenmp.paper.api.player.LumenPlayer;
+import dev.lumenmp.paper.player.LumenPlayer;
 import dev.lumenmp.paper.player.LumenPlayerHolder;
 import org.jspecify.annotations.NonNull;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
