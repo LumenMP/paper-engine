@@ -12,6 +12,9 @@ dependencies {
     implementation("com.github.crowdin:crowdin-api-client-java:1.36.0")
 
     implementation("io.github.revxrsal:lamp.brigadier:4.0.1")
+
+    implementation("net.megavex:scoreboard-library-api:2.8.4")
+    runtimeOnly("net.megavex:scoreboard-library-implementation:2.8.4")
 }
 
 tasks {
