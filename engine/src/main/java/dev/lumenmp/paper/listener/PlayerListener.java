@@ -2,6 +2,7 @@ package dev.lumenmp.paper.listener;
 
 import dev.lumenmp.paper.player.LumenPlayerHolder;
 import dev.lumenmp.paper.server.ServerHeartbeat;
+import dev.lumenmp.paper.sidebar.SidebarService;
 import net.kyori.adventure.text.Component;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -13,10 +14,15 @@ public final class PlayerListener implements Listener {
 
     private final LumenPlayerHolder playerHolder;
     private final ServerHeartbeat heartbeat;
+    private final SidebarService sidebarService;
 
-    public PlayerListener(final LumenPlayerHolder playerHolder, final ServerHeartbeat heartbeat) {
+    public PlayerListener(
+            final LumenPlayerHolder playerHolder,
+            final ServerHeartbeat heartbeat,
+            final SidebarService sidebarService) {
         this.playerHolder = playerHolder;
         this.heartbeat = heartbeat;
+        this.sidebarService = sidebarService;
     }
 
     @EventHandler
@@ -34,5 +40,10 @@ public final class PlayerListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void removeFromHolder(final PlayerQuitEvent event) {
         this.playerHolder.remove(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void hideSidebar(final PlayerQuitEvent event) {
+        this.sidebarService.hide(event.getPlayer());
     }
 }
