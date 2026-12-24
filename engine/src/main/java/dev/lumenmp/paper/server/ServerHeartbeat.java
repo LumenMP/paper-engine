@@ -6,7 +6,11 @@ import dev.lumenmp.client.server.ServerService;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.plugin.Plugin;
 
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class ServerHeartbeat {
 
@@ -15,6 +19,8 @@ public final class ServerHeartbeat {
     private final Plugin plugin;
     private final ServerService serverService;
     private final GameServer server;
+    private final Set<UUID> players = ConcurrentHashMap.newKeySet();
+    private final AtomicBoolean updating = new AtomicBoolean();
 
     private ScheduledTask task;
     private boolean stopped;
@@ -26,10 +32,32 @@ public final class ServerHeartbeat {
     }
 
     public void start() {
+        this.plugin.getServer().getOnlinePlayers().forEach(player -> this.players.add(player.getUniqueId()));
         this.task = this.plugin
                 .getServer()
                 .getAsyncScheduler()
                 .runAtFixedRate(this.plugin, _ -> this.send(), 0, INTERVAL_SECONDS, TimeUnit.SECONDS);
+    }
+
+    public void addPlayer(final UUID uniqueId) {
+        this.players.add(uniqueId);
+        this.update();
+    }
+
+    public void removePlayer(final UUID uniqueId) {
+        this.players.remove(uniqueId);
+        this.update();
+    }
+
+    private void update() {
+        if (!this.updating.compareAndSet(false, true)) {
+            return;
+        }
+
+        this.plugin.getServer().getAsyncScheduler().runNow(this.plugin, _ -> {
+            this.updating.set(false);
+            this.send();
+        });
     }
 
     public void stop() {
@@ -47,7 +75,7 @@ public final class ServerHeartbeat {
         }
 
         try {
-            this.serverService.heartbeat(this.server);
+            this.serverService.heartbeat(this.server, Set.copyOf(this.players));
         } catch (final LumenException e) {
             this.plugin.getLogger().warning("Could not send the heartbeat: " + e.getMessage());
         }

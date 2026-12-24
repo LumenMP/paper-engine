@@ -79,7 +79,7 @@ public final class PaperEngine extends JavaPlugin {
         final var playerHolder = new LumenPlayerHolder(this.client);
         final PluginManager pluginManager = this.getServer().getPluginManager();
         pluginManager.registerEvents(new ServerLoadListener(this.heartbeat), this);
-        pluginManager.registerEvents(new PlayerListener(playerHolder), this);
+        pluginManager.registerEvents(new PlayerListener(playerHolder, this.heartbeat), this);
 
         final LumenEngine engine = new LumenEngineImpl(this.client, playerHolder);
         this.getServer().getServicesManager().register(LumenEngine.class, engine, this, ServicePriority.Normal);
