@@ -23,6 +23,7 @@ import java.util.UUID;
 
 public final class PaperEngine extends JavaPlugin {
 
+    private LumenClient client;
     private ServerHeartbeat heartbeat;
     private Lamp<BukkitCommandActor> lamp;
 
@@ -62,7 +63,10 @@ public final class PaperEngine extends JavaPlugin {
     public void onEnable() {
         this.loadTranslations();
 
-        final var client = new LumenClient(env("LUMEN_CLIENT_BASE_URL"), env("LUMEN_CLIENT_API_KEY"));
+        this.client = new LumenClient(
+                env("LUMEN_CLIENT_BASE_URL"),
+                env("LUMEN_CLIENT_API_KEY"),
+                System.getenv("LUMEN_CLIENT_REDIS_URL"));
         final String serverType = env("LUMEN_SERVER_TYPE");
         final var server = new GameServer(
                 serverType + "-" + UUID.randomUUID().toString().substring(0, 6),
@@ -70,18 +74,22 @@ public final class PaperEngine extends JavaPlugin {
                 this.host(),
                 this.getServer().getPort());
 
-        this.heartbeat = new ServerHeartbeat(this, client.serverService(), server);
+        this.heartbeat = new ServerHeartbeat(this, this.client.serverService(), server);
         final PluginManager pluginManager = this.getServer().getPluginManager();
         pluginManager.registerEvents(new ServerLoadListener(this.heartbeat), this);
         pluginManager.registerEvents(new PlayerListener(), this);
 
-        this.lamp = LampFactory.create(this, client);
+        this.lamp = LampFactory.create(this, this.client);
     }
 
     @Override
     public void onDisable() {
         if (this.heartbeat != null) {
             this.heartbeat.stop();
+        }
+
+        if (this.client != null) {
+            this.client.close();
         }
     }
 }

@@ -13,7 +13,9 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.lumenmp.java-client:java-client:0.0.1")
+    implementation("dev.lumenmp.java-client:java-client:0.0.1") {
+        exclude(group = "org.slf4j")
+    }
     compileOnly("io.papermc.paper:paper-api:26.3.build.277-stable")
 
     implementation("dev.kurai.i18n4j:i18n4j:0.0.6")
