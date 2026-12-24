@@ -1,4 +1,4 @@
-package dev.lumenmp.paper.command.exception;
+package dev.lumenmp.paper.api.command.exception;
 
 import dev.kurai.i18n4j.TranslationKey;
 import net.kyori.adventure.text.ComponentLike;

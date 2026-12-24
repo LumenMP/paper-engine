@@ -7,12 +7,14 @@ import dev.kurai.i18n4j.adventure.BuiltinMiniMessageTranslator;
 import dev.kurai.i18n4j.crowdin.CrowdinTranslationProvider;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.server.GameServer;
-import dev.lumenmp.paper.command.LampFactory;
+import dev.lumenmp.paper.api.LumenEngine;
 import dev.lumenmp.paper.listener.PlayerListener;
 import dev.lumenmp.paper.listener.ServerLoadListener;
+import dev.lumenmp.paper.player.LumenPlayerHolder;
 import dev.lumenmp.paper.server.ServerHeartbeat;
 import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.plugin.PluginManager;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import revxrsal.commands.Lamp;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
@@ -75,11 +77,15 @@ public final class PaperEngine extends JavaPlugin {
                 this.getServer().getPort());
 
         this.heartbeat = new ServerHeartbeat(this, this.client.serverService(), server);
+        final var playerHolder = new LumenPlayerHolder(this.client);
         final PluginManager pluginManager = this.getServer().getPluginManager();
         pluginManager.registerEvents(new ServerLoadListener(this.heartbeat), this);
-        pluginManager.registerEvents(new PlayerListener(), this);
+        pluginManager.registerEvents(new PlayerListener(playerHolder), this);
 
-        this.lamp = LampFactory.create(this, this.client);
+        final LumenEngine engine = new LumenEngineImpl(this.client, playerHolder);
+        this.getServer().getServicesManager().register(LumenEngine.class, engine, this, ServicePriority.Normal);
+
+        this.lamp = engine.lampBuilder(this).build();
     }
 
     @Override

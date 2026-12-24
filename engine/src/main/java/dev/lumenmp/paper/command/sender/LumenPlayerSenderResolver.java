@@ -1,7 +1,7 @@
 package dev.lumenmp.paper.command.sender;
 
-import dev.lumenmp.client.LumenClient;
-import dev.lumenmp.paper.player.LumenPlayer;
+import dev.lumenmp.paper.api.player.LumenPlayer;
+import dev.lumenmp.paper.player.LumenPlayerHolder;
 import org.jspecify.annotations.NonNull;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import revxrsal.commands.command.CommandParameter;
@@ -10,10 +10,10 @@ import revxrsal.commands.process.SenderResolver;
 
 public final class LumenPlayerSenderResolver implements SenderResolver<BukkitCommandActor> {
 
-    private final LumenClient client;
+    private final LumenPlayerHolder playerHolder;
 
-    public LumenPlayerSenderResolver(final LumenClient client) {
-        this.client = client;
+    public LumenPlayerSenderResolver(final LumenPlayerHolder playerHolder) {
+        this.playerHolder = playerHolder;
     }
 
     @Override
@@ -26,6 +26,6 @@ public final class LumenPlayerSenderResolver implements SenderResolver<BukkitCom
             final @NonNull Class<?> customSenderType,
             final @NonNull BukkitCommandActor actor,
             final @NonNull ExecutableCommand<BukkitCommandActor> command) {
-        return new LumenPlayer(actor.requirePlayer(), this.client);
+        return this.playerHolder.player(actor.requirePlayer());
     }
 }
