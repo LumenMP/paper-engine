@@ -1,0 +1,26 @@
+package dev.lumenmp.paper.player;
+
+import dev.lumenmp.client.LumenClient;
+import dev.lumenmp.paper.api.player.LumenPlayer;
+import org.bukkit.entity.Player;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+public final class LumenPlayerHolder {
+
+    private final Map<Player, LumenPlayer> holder = new ConcurrentHashMap<>();
+    private final LumenClient client;
+
+    public LumenPlayerHolder(final LumenClient client) {
+        this.client = client;
+    }
+
+    public LumenPlayer player(final Player player) {
+        return this.holder.computeIfAbsent(player, p -> new LumenPlayerImpl(p, this.client));
+    }
+
+    public void remove(final Player player) {
+        this.holder.remove(player);
+    }
+}
