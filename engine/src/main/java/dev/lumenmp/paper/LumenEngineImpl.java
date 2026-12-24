@@ -1,12 +1,8 @@
 package dev.lumenmp.paper;
 
 import dev.lumenmp.client.LumenClient;
-import dev.lumenmp.client.profile.ProfileService;
-import dev.lumenmp.client.rank.RankService;
-import dev.lumenmp.client.rank.type.RankTypeService;
-import dev.lumenmp.client.server.ServerService;
-import dev.lumenmp.paper.player.LumenPlayer;
 import dev.lumenmp.paper.command.LampFactory;
+import dev.lumenmp.paper.player.LumenPlayer;
 import dev.lumenmp.paper.player.LumenPlayerHolder;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -24,23 +20,8 @@ final class LumenEngineImpl implements LumenEngine {
     }
 
     @Override
-    public ProfileService profileService() {
-        return this.client.profileService();
-    }
-
-    @Override
-    public RankService rankService() {
-        return this.client.rankService();
-    }
-
-    @Override
-    public RankTypeService rankTypeService() {
-        return this.client.rankTypeService();
-    }
-
-    @Override
-    public ServerService serverService() {
-        return this.client.serverService();
+    public LumenClient client() {
+        return this.client;
     }
 
     @Override

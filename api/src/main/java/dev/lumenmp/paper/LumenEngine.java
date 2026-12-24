@@ -1,9 +1,6 @@
 package dev.lumenmp.paper;
 
-import dev.lumenmp.client.profile.ProfileService;
-import dev.lumenmp.client.rank.RankService;
-import dev.lumenmp.client.rank.type.RankTypeService;
-import dev.lumenmp.client.server.ServerService;
+import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.paper.player.LumenPlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -21,13 +18,7 @@ public interface LumenEngine {
         return engine;
     }
 
-    ProfileService profileService();
-
-    RankService rankService();
-
-    RankTypeService rankTypeService();
-
-    ServerService serverService();
+    LumenClient client();
 
     LumenPlayer player(Player player);
 
