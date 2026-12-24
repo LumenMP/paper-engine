@@ -10,19 +10,37 @@ import org.bukkit.plugin.java.JavaPlugin;
 import revxrsal.commands.Lamp;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 
+import java.util.UUID;
+
 final class LumenEngineImpl implements LumenEngine {
 
+    private final UUID serverUniqueId;
+    private final String serverName;
     private final LumenClient client;
     private final LumenPlayerHolder playerHolder;
     private final SidebarService sidebarService;
 
     LumenEngineImpl(
+            final UUID serverUniqueId,
+            final String serverName,
             final LumenClient client,
             final LumenPlayerHolder playerHolder,
             final SidebarService sidebarService) {
+        this.serverUniqueId = serverUniqueId;
+        this.serverName = serverName;
         this.client = client;
         this.playerHolder = playerHolder;
         this.sidebarService = sidebarService;
+    }
+
+    @Override
+    public UUID serverUniqueId() {
+        return this.serverUniqueId;
+    }
+
+    @Override
+    public String serverName() {
+        return this.serverName;
     }
 
     @Override

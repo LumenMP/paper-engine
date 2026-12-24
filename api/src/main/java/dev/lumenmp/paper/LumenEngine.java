@@ -9,6 +9,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 import revxrsal.commands.Lamp;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 
+import java.util.UUID;
+
 public interface LumenEngine {
 
     static LumenEngine get() {
@@ -18,6 +20,10 @@ public interface LumenEngine {
         }
         return engine;
     }
+
+    UUID serverUniqueId();
+
+    String serverName();
 
     LumenClient client();
 

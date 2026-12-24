@@ -83,8 +83,9 @@ public final class PaperEngine extends JavaPlugin {
                 env("LUMEN_CLIENT_API_KEY"),
                 System.getenv("LUMEN_CLIENT_REDIS_URL"));
         final String serverType = env("LUMEN_SERVER_TYPE");
+        final UUID serverUniqueId = UUID.randomUUID();
         final var server = new GameServer(
-                serverType + "-" + UUID.randomUUID().toString().substring(0, 6),
+                serverType + "-" + serverUniqueId.toString().substring(0, 6),
                 serverType,
                 this.host(),
                 this.getServer().getPort());
@@ -99,7 +100,8 @@ public final class PaperEngine extends JavaPlugin {
         pluginManager.registerEvents(new ServerLoadListener(this.heartbeat), this);
         pluginManager.registerEvents(new PlayerListener(playerHolder, this.heartbeat, sidebarService), this);
 
-        final LumenEngine engine = new LumenEngineImpl(this.client, playerHolder, sidebarService);
+        final LumenEngine engine =
+                new LumenEngineImpl(serverUniqueId, server.name(), this.client, playerHolder, sidebarService);
         this.getServer().getServicesManager().register(LumenEngine.class, engine, this, ServicePriority.Normal);
 
         this.lamp = engine.lampBuilder(this).build();
