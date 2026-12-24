@@ -2,8 +2,10 @@ package dev.lumenmp.paper;
 
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.server.GameServer;
+import dev.lumenmp.paper.listener.PlayerListener;
 import dev.lumenmp.paper.listener.ServerLoadListener;
 import dev.lumenmp.paper.server.ServerHeartbeat;
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.net.InetAddress;
@@ -45,7 +47,9 @@ public final class PaperEngine extends JavaPlugin {
                 this.getServer().getPort());
 
         this.heartbeat = new ServerHeartbeat(this, client.serverService(), server);
-        this.getServer().getPluginManager().registerEvents(new ServerLoadListener(this.heartbeat), this);
+        final PluginManager pluginManager = this.getServer().getPluginManager();
+        pluginManager.registerEvents(new ServerLoadListener(this.heartbeat), this);
+        pluginManager.registerEvents(new PlayerListener(), this);
     }
 
     @Override
