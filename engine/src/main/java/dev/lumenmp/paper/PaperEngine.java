@@ -11,7 +11,11 @@ import dev.lumenmp.paper.listener.PlayerListener;
 import dev.lumenmp.paper.listener.ServerLoadListener;
 import dev.lumenmp.paper.player.LumenPlayerHolder;
 import dev.lumenmp.paper.server.ServerHeartbeat;
+import dev.lumenmp.paper.sidebar.SidebarServiceImpl;
 import net.kyori.adventure.translation.GlobalTranslator;
+import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
+import net.megavex.scoreboardlibrary.api.exception.NoPacketAdapterAvailableException;
+import net.megavex.scoreboardlibrary.api.noop.NoopScoreboardLibrary;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -26,6 +30,7 @@ public final class PaperEngine extends JavaPlugin {
 
     private LumenClient client;
     private ServerHeartbeat heartbeat;
+    private ScoreboardLibrary scoreboardLibrary;
     private Lamp<BukkitCommandActor> lamp;
 
     private static String env(final String name) {
@@ -60,6 +65,15 @@ public final class PaperEngine extends JavaPlugin {
         GlobalTranslator.translator().addSource(new BuiltinMiniMessageTranslator(translationStore));
     }
 
+    private ScoreboardLibrary loadScoreboardLibrary() {
+        try {
+            return ScoreboardLibrary.loadScoreboardLibrary(this);
+        } catch (final NoPacketAdapterAvailableException exception) {
+            this.getLogger().warning("Unsupported server version, scoreboards will not be displayed");
+            return new NoopScoreboardLibrary();
+        }
+    }
+
     @Override
     public void onEnable() {
         this.loadTranslations();
@@ -76,12 +90,16 @@ public final class PaperEngine extends JavaPlugin {
                 this.getServer().getPort());
 
         this.heartbeat = new ServerHeartbeat(this, this.client.serverService(), server);
+        this.scoreboardLibrary = this.loadScoreboardLibrary();
         final var playerHolder = new LumenPlayerHolder(this.client);
+        final var sidebarService =
+                new SidebarServiceImpl(this.getLogger(), this.client, playerHolder, this.scoreboardLibrary);
+        this.getServer().getScheduler().runTaskTimer(this, sidebarService::refresh, 1L, 1L);
         final PluginManager pluginManager = this.getServer().getPluginManager();
         pluginManager.registerEvents(new ServerLoadListener(this.heartbeat), this);
-        pluginManager.registerEvents(new PlayerListener(playerHolder, this.heartbeat), this);
+        pluginManager.registerEvents(new PlayerListener(playerHolder, this.heartbeat, sidebarService), this);
 
-        final LumenEngine engine = new LumenEngineImpl(this.client, playerHolder);
+        final LumenEngine engine = new LumenEngineImpl(this.client, playerHolder, sidebarService);
         this.getServer().getServicesManager().register(LumenEngine.class, engine, this, ServicePriority.Normal);
 
         this.lamp = engine.lampBuilder(this).build();
@@ -91,6 +109,10 @@ public final class PaperEngine extends JavaPlugin {
     public void onDisable() {
         if (this.heartbeat != null) {
             this.heartbeat.stop();
+        }
+
+        if (this.scoreboardLibrary != null) {
+            this.scoreboardLibrary.close();
         }
 
         if (this.client != null) {
