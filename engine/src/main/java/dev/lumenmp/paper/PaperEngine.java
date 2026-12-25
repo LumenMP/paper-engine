@@ -7,6 +7,7 @@ import dev.kurai.i18n4j.adventure.BuiltinMiniMessageTranslator;
 import dev.kurai.i18n4j.crowdin.CrowdinTranslationProvider;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.server.GameServer;
+import dev.lumenmp.paper.command.PlayerCommands;
 import dev.lumenmp.paper.listener.PlayerListener;
 import dev.lumenmp.paper.listener.ServerLoadListener;
 import dev.lumenmp.paper.player.LumenPlayerHolder;
@@ -21,6 +22,7 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import revxrsal.commands.Lamp;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
+import xyz.xenondevs.invui.InvUI;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -76,6 +78,7 @@ public final class PaperEngine extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        InvUI.getInstance().setPlugin(this);
         this.loadTranslations();
 
         this.client = new LumenClient(
@@ -105,6 +108,7 @@ public final class PaperEngine extends JavaPlugin {
         this.getServer().getServicesManager().register(LumenEngine.class, engine, this, ServicePriority.Normal);
 
         this.lamp = engine.lampBuilder(this).build();
+        this.lamp.register(new PlayerCommands(this.client));
     }
 
     @Override
