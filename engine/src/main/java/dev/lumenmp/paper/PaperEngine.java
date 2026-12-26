@@ -14,6 +14,8 @@ import dev.lumenmp.paper.listener.ServerLoadListener;
 import dev.lumenmp.paper.player.LumenPlayerHolder;
 import dev.lumenmp.paper.server.ServerHeartbeat;
 import dev.lumenmp.paper.sidebar.SidebarServiceImpl;
+import dev.lumenmp.paper.tablist.TabListServiceImpl;
+import dev.lumenmp.paper.tablist.TabListUpdaterTask;
 import net.kyori.adventure.translation.GlobalTranslator;
 import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
 import net.megavex.scoreboardlibrary.api.exception.NoPacketAdapterAvailableException;
@@ -21,6 +23,7 @@ import net.megavex.scoreboardlibrary.api.noop.NoopScoreboardLibrary;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitScheduler;
 import revxrsal.commands.Lamp;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 import xyz.xenondevs.invui.InvUI;
@@ -83,9 +86,7 @@ public final class PaperEngine extends JavaPlugin {
         this.loadTranslations();
 
         this.client = new LumenClient(
-                env("LUMEN_CLIENT_BASE_URL"),
-                env("LUMEN_CLIENT_API_KEY"),
-                System.getenv("LUMEN_CLIENT_REDIS_URL"));
+                env("LUMEN_CLIENT_BASE_URL"), env("LUMEN_CLIENT_API_KEY"), System.getenv("LUMEN_CLIENT_REDIS_URL"));
         final String serverType = env("LUMEN_SERVER_TYPE");
         final UUID serverUniqueId = UUID.randomUUID();
         final var server = new GameServer(
@@ -99,14 +100,18 @@ public final class PaperEngine extends JavaPlugin {
         final var playerHolder = new LumenPlayerHolder(this.client);
         final var sidebarService =
                 new SidebarServiceImpl(this.getLogger(), this.client, playerHolder, this.scoreboardLibrary);
-        this.getServer().getScheduler().runTaskTimer(this, sidebarService::refresh, 1L, 1L);
+        final BukkitScheduler scheduler = this.getServer().getScheduler();
+        scheduler.runTaskTimer(this, sidebarService::refresh, 1L, 1L);
         final PluginManager pluginManager = this.getServer().getPluginManager();
         pluginManager.registerEvents(new ServerLoadListener(this.heartbeat), this);
         pluginManager.registerEvents(new PlayerListener(playerHolder, this.heartbeat, sidebarService), this);
         pluginManager.registerEvents(new ChatListener(this.getLogger(), this.client, playerHolder), this);
 
-        final LumenEngine engine =
-                new LumenEngineImpl(serverUniqueId, server.name(), this.client, playerHolder, sidebarService);
+        final var tabListService = new TabListServiceImpl();
+        scheduler.runTaskTimerAsynchronously(this, new TabListUpdaterTask(playerHolder, tabListService), 1, 1);
+
+        final LumenEngine engine = new LumenEngineImpl(
+                serverUniqueId, server.name(), this.client, playerHolder, sidebarService, tabListService);
         this.getServer().getServicesManager().register(LumenEngine.class, engine, this, ServicePriority.Normal);
 
         this.lamp = engine.lampBuilder(this).build();

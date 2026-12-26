@@ -3,6 +3,7 @@ package dev.lumenmp.paper;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.paper.player.LumenPlayer;
 import dev.lumenmp.paper.sidebar.SidebarService;
+import dev.lumenmp.paper.tablist.TabListService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -30,6 +31,8 @@ public interface LumenEngine {
     LumenPlayer player(Player player);
 
     SidebarService sidebarService();
+
+    TabListService tabListService();
 
     Lamp.Builder<BukkitCommandActor> lampBuilder(JavaPlugin plugin);
 }
