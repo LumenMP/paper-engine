@@ -8,6 +8,7 @@ import dev.kurai.i18n4j.crowdin.CrowdinTranslationProvider;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.server.GameServer;
 import dev.lumenmp.paper.command.PlayerCommands;
+import dev.lumenmp.paper.listener.ChatListener;
 import dev.lumenmp.paper.listener.PlayerListener;
 import dev.lumenmp.paper.listener.ServerLoadListener;
 import dev.lumenmp.paper.player.LumenPlayerHolder;
@@ -102,6 +103,7 @@ public final class PaperEngine extends JavaPlugin {
         final PluginManager pluginManager = this.getServer().getPluginManager();
         pluginManager.registerEvents(new ServerLoadListener(this.heartbeat), this);
         pluginManager.registerEvents(new PlayerListener(playerHolder, this.heartbeat, sidebarService), this);
+        pluginManager.registerEvents(new ChatListener(this.getLogger(), this.client, playerHolder), this);
 
         final LumenEngine engine =
                 new LumenEngineImpl(serverUniqueId, server.name(), this.client, playerHolder, sidebarService);
