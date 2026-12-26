@@ -1,11 +1,14 @@
 package dev.lumenmp.paper.menu.profile;
 
+import com.google.common.collect.Lists;
 import dev.kurai.i18n4j.TranslationKey;
 import dev.lumenmp.client.profile.Profile;
+import dev.lumenmp.client.rank.type.RankType;
 import dev.lumenmp.paper.TranslationKeys;
 import dev.lumenmp.paper.player.LumenPlayer;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemType;
 import xyz.xenondevs.invui.gui.Gui;
@@ -14,19 +17,22 @@ import xyz.xenondevs.invui.item.ItemBuilder;
 import xyz.xenondevs.invui.item.ItemProvider;
 import xyz.xenondevs.invui.window.Window;
 
-import static net.kyori.adventure.text.Component.text;
+import static net.kyori.adventure.text.Component.*;
 
 public final class ProfileMenu {
 
     private static final TranslationKey PROFILE_MENU = TranslationKeys.MENU_KEY.append("profile");
     private static final TranslationKey PLAYER_INFORMATION = PROFILE_MENU.append("information");
+    private static final TranslationKey INFORMATION_LORE = PLAYER_INFORMATION.append("lore");
 
     private final LumenPlayer player;
     private final Profile profile;
+    private final RankType rankType;
 
-    public ProfileMenu(final LumenPlayer player, final Profile profile) {
+    public ProfileMenu(final LumenPlayer player, final Profile profile, final RankType rankType) {
         this.player = player;
         this.profile = profile;
+        this.rankType = rankType;
     }
 
     public void open() {
@@ -43,17 +49,7 @@ public final class ProfileMenu {
                 .addIngredient('@', secondaryFiller)
                 .build();
 
-        gui.setItem(
-                4,
-                Item.simple(new ItemBuilder(ItemType.PLAYER_HEAD)
-                        .set(
-                                DataComponentTypes.PROFILE,
-                                ResolvableProfile.resolvableProfile()
-                                        .uuid(this.profile.id())
-                                        .build())
-                        .hideTooltip(DataComponentTypes.PROFILE)
-                        .setCustomName(
-                                this.player.render(PLAYER_INFORMATION.append("name"), text(this.profile.name())))));
+        gui.setItem(4, this.informationItem());
 
         final Window window = Window.builder()
                 .setViewer(this.player.player())
@@ -61,5 +57,27 @@ public final class ProfileMenu {
                 .setUpperGui(gui)
                 .build();
         window.open();
+    }
+
+    private Item informationItem() {
+        final Component rank = this.player.render(translatable(this.rankType.displayKey()));
+        return Item.simple(new ItemBuilder(ItemType.PLAYER_HEAD)
+                .set(
+                        DataComponentTypes.PROFILE,
+                        ResolvableProfile.resolvableProfile()
+                                .uuid(this.profile.id())
+                                .build())
+                .hideTooltip(DataComponentTypes.PROFILE)
+                .setCustomName(this.player.render(PLAYER_INFORMATION.append("name"), text(this.profile.name())))
+                .setLore(Lists.newArrayList(
+                        empty(),
+                        this.player.render(INFORMATION_LORE.append("rank"), rank),
+                        this.player.render(INFORMATION_LORE.append("coins"), text(this.profile.coins())),
+                        this.player.render(
+                                INFORMATION_LORE.append("hosting_tickets"),
+                                this.rankType.unlimitedHostingTickets()
+                                        ? text("∞")
+                                        : text(this.profile.hostingTickets())),
+                        empty())));
     }
 }

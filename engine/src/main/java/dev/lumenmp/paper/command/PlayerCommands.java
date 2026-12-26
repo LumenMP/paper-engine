@@ -2,6 +2,7 @@ package dev.lumenmp.paper.command;
 
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.profile.Profile;
+import dev.lumenmp.client.rank.type.RankType;
 import dev.lumenmp.paper.menu.profile.ProfileMenu;
 import dev.lumenmp.paper.player.LumenPlayer;
 import revxrsal.commands.annotation.Command;
@@ -23,6 +24,7 @@ public final class PlayerCommands {
                         .findProfileById(sender.player().getUniqueId())
                         .orElseThrow()
                 : target;
-        new ProfileMenu(sender, profile).open();
+        final RankType rankType = this.client.rankService().findPrimaryRankTypeByOwner(profile.id());
+        new ProfileMenu(sender, profile, rankType).open();
     }
 }
