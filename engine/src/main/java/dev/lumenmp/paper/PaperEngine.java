@@ -14,6 +14,7 @@ import dev.lumenmp.paper.listener.ServerLoadListener;
 import dev.lumenmp.paper.player.LumenPlayerHolder;
 import dev.lumenmp.paper.server.ServerHeartbeat;
 import dev.lumenmp.paper.sidebar.SidebarServiceImpl;
+import dev.lumenmp.paper.tablist.BuiltinTabList;
 import dev.lumenmp.paper.tablist.TabListServiceImpl;
 import dev.lumenmp.paper.tablist.TabListUpdaterTask;
 import net.kyori.adventure.translation.GlobalTranslator;
@@ -113,6 +114,8 @@ public final class PaperEngine extends JavaPlugin {
         final LumenEngine engine = new LumenEngineImpl(
                 serverUniqueId, server.name(), this.client, playerHolder, sidebarService, tabListService);
         this.getServer().getServicesManager().register(LumenEngine.class, engine, this, ServicePriority.Normal);
+
+        tabListService.install(new BuiltinTabList(engine));
 
         this.lamp = engine.lampBuilder(this).build();
         this.lamp.register(new PlayerCommands(this.client));
