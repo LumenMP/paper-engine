@@ -45,7 +45,7 @@ public final class BuiltinTabList implements TabListAdapter {
                 BASE_KEY.append("header"),
                 text(serverName),
                 text(serverId),
-                text("%.2f".formatted(tps)),
+                text(tps > 20 ? "20*" : "%.2f".formatted(tps)),
                 text(ping),
                 text(this.countOnlinePlayers()),
                 tag("tps_color", styling(this.tpsBasedColor(tps))),
