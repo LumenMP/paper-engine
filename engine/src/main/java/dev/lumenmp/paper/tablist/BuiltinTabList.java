@@ -62,11 +62,13 @@ public final class BuiltinTabList implements TabListAdapter {
     }
 
     private TextColor tpsBasedColor(final double tps) {
-        if (tps >= 20) {
+        if (tps > 20) {
             return NamedTextColor.AQUA;
         } else if (tps >= 16) {
+            return NamedTextColor.GREEN;
+        } else if (tps >= 12) {
             return NamedTextColor.YELLOW;
-        } else if (tps >= 10) {
+        } else if (tps >= 8) {
             return NamedTextColor.GOLD;
         } else {
             return NamedTextColor.RED;
