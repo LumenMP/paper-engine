@@ -83,7 +83,7 @@ public final class ItemListener implements Listener {
             final BiConsumer<CustomItem, LumenPlayer> action,
             final @Nullable ItemStack... itemStacks) {
         Stream.of(itemStacks)
-                .map(this.itemService::findItem)
+                .<CustomItem>map(this.itemService::findItem)
                 .filter(Objects::nonNull)
                 .distinct()
                 .forEach(item -> action.accept(item, this.playerHolder.player(player)));
