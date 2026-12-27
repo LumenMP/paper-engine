@@ -5,12 +5,14 @@ import dev.kurai.i18n4j.TranslationKey;
 import dev.lumenmp.client.profile.Profile;
 import dev.lumenmp.client.rank.type.RankType;
 import dev.lumenmp.paper.TranslationKeys;
+import dev.lumenmp.paper.menu.MenuButtons;
 import dev.lumenmp.paper.player.LumenPlayer;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemType;
+import org.jspecify.annotations.Nullable;
 import xyz.xenondevs.invui.gui.Gui;
 import xyz.xenondevs.invui.item.Item;
 import xyz.xenondevs.invui.item.ItemBuilder;
@@ -28,11 +30,21 @@ public final class ProfileMenu {
     private final LumenPlayer player;
     private final Profile profile;
     private final RankType rankType;
+    private final @Nullable Runnable openPreviousMenu;
 
     public ProfileMenu(final LumenPlayer player, final Profile profile, final RankType rankType) {
+        this(player, profile, rankType, null);
+    }
+
+    public ProfileMenu(
+            final LumenPlayer player,
+            final Profile profile,
+            final RankType rankType,
+            final @Nullable Runnable openPreviousMenu) {
         this.player = player;
         this.profile = profile;
         this.rankType = rankType;
+        this.openPreviousMenu = openPreviousMenu;
     }
 
     public void open() {
@@ -50,6 +62,12 @@ public final class ProfileMenu {
                 .build();
 
         gui.setItem(4, this.informationItem());
+        if (this.profile.id().equals(this.player.player().getUniqueId())) {
+            gui.setItem(22, this.languageItem());
+        }
+        if (this.openPreviousMenu != null) {
+            gui.setItem(40, MenuButtons.previousMenu(this.openPreviousMenu));
+        }
 
         final Window window = Window.builder()
                 .setViewer(this.player.player())
@@ -57,6 +75,15 @@ public final class ProfileMenu {
                 .setUpperGui(gui)
                 .build();
         window.open();
+    }
+
+    private Item languageItem() {
+        final ItemProvider icon = new ItemBuilder(Material.WRITABLE_BOOK)
+                .setCustomName(this.player.render(PROFILE_MENU.append("language.name")));
+        return Item.builder()
+                .setItemProvider(icon)
+                .addClickHandler(_ -> new LanguageMenu(this.player, this.profile, this::open).open())
+                .build();
     }
 
     private Item informationItem() {
