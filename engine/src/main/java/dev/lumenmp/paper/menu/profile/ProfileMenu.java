@@ -78,6 +78,8 @@ public final class ProfileMenu {
                                 this.rankType.unlimitedHostingTickets()
                                         ? text("∞")
                                         : text(this.profile.hostingTickets())),
+                        empty(),
+                        this.player.render(INFORMATION_LORE.append("view_name_history")),
                         empty()));
         return Item.builder()
                 .setItemProvider(head)
