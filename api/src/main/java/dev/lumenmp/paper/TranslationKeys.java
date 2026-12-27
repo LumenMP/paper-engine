@@ -13,6 +13,7 @@ public final class TranslationKeys {
     public static final TranslationKey BASE_KEY = TranslationKey.translationKey("server");
 
     public static final TranslationKey COMMAND_KEY = BASE_KEY.append("command");
+    public static final TranslationKey ITEM_KEY = BASE_KEY.append("item");
     public static final TranslationKey MENU_KEY = BASE_KEY.append("menu");
 
     private TranslationKeys() {}

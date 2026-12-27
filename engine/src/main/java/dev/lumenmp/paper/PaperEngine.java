@@ -8,7 +8,10 @@ import dev.kurai.i18n4j.crowdin.CrowdinTranslationProvider;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.server.GameServer;
 import dev.lumenmp.paper.command.PlayerCommands;
+import dev.lumenmp.paper.event.EventService;
+import dev.lumenmp.paper.item.ItemServiceImpl;
 import dev.lumenmp.paper.listener.ChatListener;
+import dev.lumenmp.paper.listener.ItemListener;
 import dev.lumenmp.paper.listener.PlayerListener;
 import dev.lumenmp.paper.listener.ServerLoadListener;
 import dev.lumenmp.paper.player.LumenPlayerHolder;
@@ -108,11 +111,22 @@ public final class PaperEngine extends JavaPlugin {
         pluginManager.registerEvents(new PlayerListener(playerHolder, this.heartbeat, sidebarService), this);
         pluginManager.registerEvents(new ChatListener(this.getLogger(), this.client, playerHolder), this);
 
+        final var eventService = new EventService(this);
+        final var itemService = new ItemServiceImpl(this, eventService);
+        eventService.registerListener(new ItemListener(itemService, playerHolder));
+
         final var tabListService = new TabListServiceImpl();
         scheduler.runTaskTimerAsynchronously(this, new TabListUpdaterTask(playerHolder, tabListService), 1, 1);
 
         final LumenEngine engine = new LumenEngineImpl(
-                serverUniqueId, server.name(), this.client, playerHolder, sidebarService, tabListService);
+                serverUniqueId,
+                server.name(),
+                this.client,
+                eventService,
+                itemService,
+                playerHolder,
+                sidebarService,
+                tabListService);
         this.getServer().getServicesManager().register(LumenEngine.class, engine, this, ServicePriority.Normal);
 
         tabListService.install(new BuiltinTabList(engine));
