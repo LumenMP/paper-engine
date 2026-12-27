@@ -61,7 +61,7 @@ public final class ProfileMenu {
 
     private Item informationItem() {
         final Component rank = this.player.render(translatable(this.rankType.displayKey()));
-        return Item.simple(new ItemBuilder(ItemType.PLAYER_HEAD)
+        final ItemProvider head = new ItemBuilder(ItemType.PLAYER_HEAD)
                 .set(
                         DataComponentTypes.PROFILE,
                         ResolvableProfile.resolvableProfile()
@@ -78,6 +78,10 @@ public final class ProfileMenu {
                                 this.rankType.unlimitedHostingTickets()
                                         ? text("∞")
                                         : text(this.profile.hostingTickets())),
-                        empty())));
+                        empty()));
+        return Item.builder()
+                .setItemProvider(head)
+                .addClickHandler(_ -> new NameHistoryMenu(this.player, this.profile, this::open).open())
+                .build();
     }
 }
