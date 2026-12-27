@@ -4,7 +4,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":api"))
+    implementation(projects.api)
 
     implementation("dev.kurai.i18n4j:extra-adventure:0.0.6")
     implementation("dev.kurai.i18n4j:extra-crowdin:0.0.6")
