@@ -13,6 +13,7 @@ import dev.lumenmp.paper.player.LumenPlayer;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemType;
 import org.bukkit.plugin.java.JavaPlugin;
 import xyz.xenondevs.invui.gui.Markers;
@@ -55,7 +56,7 @@ public final class LanguageMenu {
         plugin.getServer().getAsyncScheduler().runNow(plugin, _ -> {
             try {
                 final List<Language> found = LumenEngine.get().client().languageService().findLanguages();
-                this.player.player().getScheduler().run(plugin, _ -> this.show(found), null);
+                this.runOnPlayerThread(plugin, () -> this.show(found));
             } catch (final LumenException exception) {
                 plugin.getLogger().log(Level.WARNING, "Could not load the available languages", exception);
             }
@@ -116,8 +117,15 @@ public final class LanguageMenu {
         final JavaPlugin plugin = JavaPlugin.getProvidingPlugin(LanguageMenu.class);
         plugin.getServer().getAsyncScheduler().runNow(plugin, _ -> {
             final boolean saved = this.saveLocale(plugin, language.locale());
-            this.player.player().getScheduler().run(plugin, _ -> this.finishSaving(language, saved), null);
+            this.runOnPlayerThread(plugin, () -> this.finishSaving(language, saved));
         });
+    }
+
+    private void runOnPlayerThread(final JavaPlugin plugin, final Runnable action) {
+        final Player viewer = this.player.player();
+        if (viewer != null) {
+            viewer.getScheduler().run(plugin, _ -> action.run(), null);
+        }
     }
 
     private boolean saveLocale(final JavaPlugin plugin, final Locale locale) {
