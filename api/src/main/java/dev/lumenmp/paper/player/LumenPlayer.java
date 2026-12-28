@@ -6,6 +6,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 public interface LumenPlayer {
 
@@ -13,7 +14,7 @@ public interface LumenPlayer {
         return LumenEngine.get().player(player);
     }
 
-    Player player();
+    @Nullable Player player();
 
     void sendMessage(TranslationKey key, ComponentLike... args);
 

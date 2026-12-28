@@ -4,11 +4,12 @@ import dev.lumenmp.client.LumenClient;
 import org.bukkit.entity.Player;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class LumenPlayerHolder {
 
-    private final Map<Player, LumenPlayer> holder = new ConcurrentHashMap<>();
+    private final Map<UUID, LumenPlayer> holder = new ConcurrentHashMap<>();
     private final LumenClient client;
 
     public LumenPlayerHolder(final LumenClient client) {
@@ -16,10 +17,10 @@ public final class LumenPlayerHolder {
     }
 
     public LumenPlayer player(final Player player) {
-        return this.holder.computeIfAbsent(player, p -> new LumenPlayerImpl(p, this.client));
+        return this.holder.computeIfAbsent(player.getUniqueId(), uuid -> new LumenPlayerImpl(uuid, this.client));
     }
 
     public void remove(final Player player) {
-        this.holder.remove(player);
+        this.holder.remove(player.getUniqueId());
     }
 }
