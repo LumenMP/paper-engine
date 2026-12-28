@@ -2,13 +2,13 @@ package dev.lumenmp.paper;
 
 import com.crowdin.client.Client;
 import com.crowdin.client.core.model.Credentials;
-import dev.kurai.i18n4j.TranslationStore;
-import dev.kurai.i18n4j.adventure.BuiltinMiniMessageTranslator;
 import dev.kurai.i18n4j.crowdin.CrowdinTranslationProvider;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.server.GameServer;
+import dev.lumenmp.paper.command.LumenCommand;
 import dev.lumenmp.paper.command.PlayerCommands;
 import dev.lumenmp.paper.event.EventService;
+import dev.lumenmp.paper.i18n.TranslationService;
 import dev.lumenmp.paper.item.ItemServiceImpl;
 import dev.lumenmp.paper.listener.ChatListener;
 import dev.lumenmp.paper.listener.ItemListener;
@@ -20,7 +20,6 @@ import dev.lumenmp.paper.sidebar.SidebarServiceImpl;
 import dev.lumenmp.paper.tablist.BuiltinTabList;
 import dev.lumenmp.paper.tablist.TabListServiceImpl;
 import dev.lumenmp.paper.tablist.TabListUpdaterTask;
-import net.kyori.adventure.translation.GlobalTranslator;
 import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
 import net.megavex.scoreboardlibrary.api.exception.NoPacketAdapterAvailableException;
 import net.megavex.scoreboardlibrary.api.noop.NoopScoreboardLibrary;
@@ -64,17 +63,6 @@ public final class PaperEngine extends JavaPlugin {
         }
     }
 
-    private void loadTranslations() {
-        final var translationProvider = new CrowdinTranslationProvider(Long.parseLong(env("CROWDIN_PROJECT_ID")));
-        final var translations =
-                translationProvider.provideTranslations(new Client(new Credentials(env("CROWDIN_TOKEN"), null)));
-        this.getLogger().info("Loaded " + translations.size() + " translations");
-
-        final TranslationStore translationStore = TranslationStore.translationStore();
-        translationStore.insertMany(translations);
-        GlobalTranslator.translator().addSource(new BuiltinMiniMessageTranslator(translationStore));
-    }
-
     private ScoreboardLibrary loadScoreboardLibrary() {
         try {
             return ScoreboardLibrary.loadScoreboardLibrary(this);
@@ -87,7 +75,10 @@ public final class PaperEngine extends JavaPlugin {
     @Override
     public void onEnable() {
         InvUI.getInstance().setPlugin(this);
-        this.loadTranslations();
+        final var translationService = new TranslationService(
+                new CrowdinTranslationProvider(Long.parseLong(env("CROWDIN_PROJECT_ID"))),
+                new Client(new Credentials(env("CROWDIN_TOKEN"), null)));
+        this.getLogger().info("Loaded " + translationService.reload() + " translations");
 
         this.client = new LumenClient(
                 env("LUMEN_CLIENT_BASE_URL"), env("LUMEN_CLIENT_API_KEY"), System.getenv("LUMEN_CLIENT_REDIS_URL"));
@@ -132,7 +123,7 @@ public final class PaperEngine extends JavaPlugin {
         tabListService.install(new BuiltinTabList(engine));
 
         this.lamp = engine.lampBuilder(this).build();
-        this.lamp.register(new PlayerCommands(this.client));
+        this.lamp.register(new PlayerCommands(this.client), new LumenCommand(this, translationService));
     }
 
     @Override
