@@ -15,8 +15,7 @@ import java.util.Map;
 
 public final class ItemServiceImpl implements ItemService {
 
-    private final Map<String, CustomItem> items = new LinkedHashMap<>();
-    private final Repository<String, CustomItem> repository = new Repository<>(this.items);
+    private final Repository<String, CustomItem> repository = new Repository<>(new LinkedHashMap<>());
     private final EventService eventService;
     private final NamespacedKey identifierKey;
 
@@ -71,7 +70,7 @@ public final class ItemServiceImpl implements ItemService {
 
     @Override
     public <I extends CustomItem> @Nullable I findItem(final Class<I> itemClass) {
-        return this.items.values().stream()
+        return this.repository.values().stream()
                 .filter(itemClass::isInstance)
                 .map(itemClass::cast)
                 .findFirst()
