@@ -2,6 +2,8 @@ package dev.lumenmp.paper;
 
 import com.crowdin.client.Client;
 import com.crowdin.client.core.model.Credentials;
+import dev.kurai.actionbar.ActionbarService;
+import dev.kurai.actionbar.update.configuration.ActionbarUpdateConfiguration;
 import dev.kurai.i18n4j.crowdin.CrowdinTranslationProvider;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.server.GameServer;
@@ -20,6 +22,8 @@ import dev.lumenmp.paper.sidebar.SidebarServiceImpl;
 import dev.lumenmp.paper.tablist.BuiltinTabList;
 import dev.lumenmp.paper.tablist.TabListServiceImpl;
 import dev.lumenmp.paper.tablist.TabListUpdaterTask;
+import net.kyori.adventure.text.JoinConfiguration;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
 import net.megavex.scoreboardlibrary.api.exception.NoPacketAdapterAvailableException;
 import net.megavex.scoreboardlibrary.api.noop.NoopScoreboardLibrary;
@@ -35,7 +39,12 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.UUID;
 
+import static net.kyori.adventure.text.Component.text;
+
 public final class PaperEngine extends JavaPlugin {
+
+    private static final JoinConfiguration ACTIONBAR_SEPARATOR =
+            JoinConfiguration.separator(text(" ┃ ", NamedTextColor.DARK_GRAY));
 
     private LumenClient client;
     private ServerHeartbeat heartbeat;
@@ -95,11 +104,15 @@ public final class PaperEngine extends JavaPlugin {
         final var playerHolder = new LumenPlayerHolder(this.client);
         final var sidebarService =
                 new SidebarServiceImpl(this.getLogger(), this.client, playerHolder, this.scoreboardLibrary);
+        final ActionbarService actionbarService = ActionbarService.actionbarService(
+                this, player -> player, ACTIONBAR_SEPARATOR, ActionbarUpdateConfiguration.EVERY_TICK);
+
         final BukkitScheduler scheduler = this.getServer().getScheduler();
         scheduler.runTaskTimer(this, sidebarService::refresh, 1L, 1L);
         final PluginManager pluginManager = this.getServer().getPluginManager();
         pluginManager.registerEvents(new ServerLoadListener(this.heartbeat), this);
-        pluginManager.registerEvents(new PlayerListener(playerHolder, this.heartbeat, sidebarService), this);
+        pluginManager.registerEvents(
+                new PlayerListener(playerHolder, this.heartbeat, actionbarService, sidebarService), this);
         pluginManager.registerEvents(new ChatListener(this.getLogger(), this.client, playerHolder), this);
 
         final var eventService = new EventService(this);
@@ -116,6 +129,7 @@ public final class PaperEngine extends JavaPlugin {
                 eventService,
                 itemService,
                 playerHolder,
+                actionbarService,
                 sidebarService,
                 tabListService);
         this.getServer().getServicesManager().register(LumenEngine.class, engine, this, ServicePriority.Normal);

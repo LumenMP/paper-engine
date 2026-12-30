@@ -1,5 +1,6 @@
 package dev.lumenmp.paper;
 
+import dev.kurai.actionbar.ActionbarService;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.paper.command.LampFactory;
 import dev.lumenmp.paper.event.EventService;
@@ -24,6 +25,7 @@ final class LumenEngineImpl implements LumenEngine {
     private final EventService eventService;
     private final ItemService itemService;
     private final LumenPlayerHolder playerHolder;
+    private final ActionbarService actionbarService;
     private final SidebarService sidebarService;
     private final TabListService tabListService;
 
@@ -34,6 +36,7 @@ final class LumenEngineImpl implements LumenEngine {
             final EventService eventService,
             final ItemService itemService,
             final LumenPlayerHolder playerHolder,
+            final ActionbarService actionbarService,
             final SidebarService sidebarService,
             final TabListService tabListService) {
         this.serverUniqueId = serverUniqueId;
@@ -42,6 +45,7 @@ final class LumenEngineImpl implements LumenEngine {
         this.eventService = eventService;
         this.itemService = itemService;
         this.playerHolder = playerHolder;
+        this.actionbarService = actionbarService;
         this.sidebarService = sidebarService;
         this.tabListService = tabListService;
     }
@@ -79,6 +83,11 @@ final class LumenEngineImpl implements LumenEngine {
     @Override
     public LumenPlayer player(final Player player) {
         return this.playerHolder.player(player);
+    }
+
+    @Override
+    public ActionbarService actionbarService() {
+        return this.actionbarService;
     }
 
     @Override

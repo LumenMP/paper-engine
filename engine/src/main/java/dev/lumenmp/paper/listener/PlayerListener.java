@@ -1,5 +1,6 @@
 package dev.lumenmp.paper.listener;
 
+import dev.kurai.actionbar.ActionbarService;
 import dev.lumenmp.paper.player.LumenPlayerHolder;
 import dev.lumenmp.paper.server.ServerHeartbeat;
 import dev.lumenmp.paper.sidebar.SidebarService;
@@ -14,14 +15,17 @@ public final class PlayerListener implements Listener {
 
     private final LumenPlayerHolder playerHolder;
     private final ServerHeartbeat heartbeat;
+    private final ActionbarService actionbarService;
     private final SidebarService sidebarService;
 
     public PlayerListener(
             final LumenPlayerHolder playerHolder,
             final ServerHeartbeat heartbeat,
+            final ActionbarService actionbarService,
             final SidebarService sidebarService) {
         this.playerHolder = playerHolder;
         this.heartbeat = heartbeat;
+        this.actionbarService = actionbarService;
         this.sidebarService = sidebarService;
     }
 
@@ -40,6 +44,11 @@ public final class PlayerListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void removeFromHolder(final PlayerQuitEvent event) {
         this.playerHolder.remove(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void clearActionbar(final PlayerQuitEvent event) {
+        this.actionbarService.actionbar(event.getPlayer().getUniqueId()).unregisterActionbarEntriesIf(_ -> true);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

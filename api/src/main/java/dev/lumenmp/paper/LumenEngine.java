@@ -1,5 +1,6 @@
 package dev.lumenmp.paper;
 
+import dev.kurai.actionbar.ActionbarService;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.paper.event.EventService;
 import dev.lumenmp.paper.item.ItemService;
@@ -38,6 +39,8 @@ public interface LumenEngine {
     ItemService itemService();
 
     LumenPlayer player(Player player);
+
+    ActionbarService actionbarService();
 
     SidebarService sidebarService();
 
