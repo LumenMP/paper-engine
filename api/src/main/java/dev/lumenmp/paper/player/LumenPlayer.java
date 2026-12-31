@@ -8,6 +8,8 @@ import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 public interface LumenPlayer {
 
     static LumenPlayer player(final Player player) {
@@ -21,4 +23,6 @@ public interface LumenPlayer {
     Component render(TranslationKey key, ComponentLike... args);
 
     Component render(TranslatableComponent component);
+
+    List<Component> renderList(TranslationKey key, ComponentLike... args);
 }

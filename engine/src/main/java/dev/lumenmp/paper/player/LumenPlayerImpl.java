@@ -3,6 +3,7 @@ package dev.lumenmp.paper.player;
 import dev.kurai.i18n4j.TranslationKey;
 import dev.lumenmp.client.LumenClient;
 import dev.lumenmp.client.profile.Profile;
+import dev.lumenmp.paper.util.ComponentSplitter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.text.TranslatableComponent;
@@ -11,6 +12,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -49,5 +51,10 @@ public final class LumenPlayerImpl implements LumenPlayer {
         return profileOptional
                 .map(profile -> GlobalTranslator.render(component, profile.locale()))
                 .orElse(component);
+    }
+
+    @Override
+    public List<Component> renderList(final TranslationKey key, final ComponentLike... args) {
+        return ComponentSplitter.split(this.render(key, args));
     }
 }
